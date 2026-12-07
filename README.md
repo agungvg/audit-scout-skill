@@ -65,7 +65,7 @@ program announced ──► scout (this skill) ──► LEADS.md ──► firs
 
 | Path | What it is |
 |---|---|
-| `SKILL.md` | The method: hard rules, scope + published-record first, invariant-first, diff-first, LEADS.md with Novelty, 4-stage evidence chain (with a defined scouting-stage-2), the two recurring test angles, the outsider lens, bug-bounty scope-first + dedup |
+| `SKILL.md` | The method: program discovery (poll public listings, diff against known state, scope-change watch), payout-first gate, hard rules, scope + published-record first, invariant-first with the DeFi checklist, diff-first, LEADS.md with Novelty, 4-stage evidence chain (with a defined scouting-stage-2), the two recurring test angles, the outsider lens, bug-bounty scope-first + dedup |
 | `templates/LEADS.md` | Fill-in leads table (ID, source, status, Novelty, next check, evidence) + NEW vs KNOWN comparison table |
 | `templates/SCOUTING.md` | Fill-in scouting note (scope, repo, invariants, gaps) |
 | `scripts/inventory.sh` | Read-only repo inventory: file list + LoC by language at a pinned commit |
@@ -89,6 +89,17 @@ program announced ──► scout (this skill) ──► LEADS.md ──► firs
   — it is never scouted as a fresh lead.
 
 ## Status
+
+**v0.3** — program discovery + payout-first gate + DeFi invariant checklist.
+The scout can now FIND new programs itself (poll public listings
+newest-first, diff against a local known-state file, watch for scope
+expansions) instead of waiting for a URL, gates every candidate on payout
+before any code is read (activity from last paid date, fee/deposit hold,
+scope-shape check), and names DeFi invariants from a canonical checklist
+(token accounting, oracle / NAV, governance / timelock, rounding,
+reentrancy — including the 2026 incident shapes) in read-only form. The
+fuzzer and formal runs stay in the first pass; discovery never queues or
+launches anything on its own.
 
 **v0.2** — bug-bounty use added. The method was used to scout a real
 competition pre-open (35 leads, 2 critical, all OPEN at scouting time), then
