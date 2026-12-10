@@ -5,6 +5,8 @@ description: Pre-open scouting for smart-contract audit competitions and live bu
 
 # Audit Scout
 
+**Version: v0.5** (2026-12-10)
+
 Scout a smart-contract audit target **before submissions open** and hand the
 first-pass worker a leads file it can start testing on day 1.
 
