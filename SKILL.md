@@ -33,6 +33,11 @@ gate (step 2) and scope confirmation (step 1) before any code is read.
   public pages and public code. Nothing else.
 - **No executed tests against mainnet.** No proof-of-concept that moves funds.
   Scouting reasons from code; the first-pass worker executes.
+- **Passive vs intrusive.** Static source review is passive. Anything that
+  touches a live chain — fork tests, on-chain authority checks, PoC
+  execution — is intrusive and requires program authorization plus scope
+  confirmation. Scouting stays passive; the first pass is intrusive only
+  where the program allows it.
 - **A lead is a LEAD until impact is proven.** Never claim a finding, never
   write PROVEN, never draft a submission from scouting alone.
 - **Every claim about a code path cites file:line.** An explanation you cannot
@@ -40,11 +45,16 @@ gate (step 2) and scope confirmation (step 1) before any code is read.
 - **Scope comes from the program's own live page only.** Never from mirrors,
   old briefs, or memory. Re-read the live page at scouting time and save a
   copy under `evidence/`.
-- **Published findings are the dedup baseline.** Before deriving leads, read
-  the program's published audit reports and its known-issues / invalid list.
-  A lead that matches a published finding, an accepted risk, or an invalid
-  item is KNOWN — record it with its reference and move on. Scouting that
-  ignores the published record produces duplicates, not leads.
+- **Published findings — and our own sent reports — are the dedup baseline.** Before deriving leads, read
+  the program's published audit reports, its known-issues / invalid list,
+  AND our own prior submissions/reports for that program (sent reports, with
+  dates and recipients — check memory, the program's submissions folder, and
+  sent mail). A lead that matches a published finding, an accepted risk, an
+  invalid item, or a report we already sent is KNOWN — record it with its
+  reference and move on. Scouting that ignores the published record or our
+  own submissions produces duplicates, not leads. (Dec 2026, Exponent: the
+  first pass re-derived two leads already sent 20 Nov because the inventory
+  never checked our own submissions.)
 - **Discovery polls public listings only.** No accounts, no API keys, no
   deposits, no webhooks, no data sent out. State lives in local files only.
 
@@ -111,7 +121,7 @@ Read the program's own page. Record: repo URL, in-scope contracts/files,
 reward pool, KYC requirement, timeline (open / end / results / payment).
 Save the page to `evidence/`.
 
-Then, BEFORE deriving any lead, read these two things first:
+Then, BEFORE deriving any lead, read these things first:
 
 1. **The scope file.** The program's in-scope list (`scope.json`, the
    program page's scope section, or the repo's scope doc). List the in-scope
@@ -123,6 +133,24 @@ Then, BEFORE deriving any lead, read these two things first:
    prunes most candidate angles before you spend time on them (on one
    heavily audited target it pruned ~60%). Record the known items with
    their references — they are the comparison inventory for step 6.
+3. **Our own prior submissions for this program.** Search memory, the
+   program's submissions folder, and sent mail for reports we already sent
+   (dates, recipients, report IDs). These are part of the dedup baseline
+   alongside the published record — a lead we already reported is KNOWN,
+   even if no published finding covers it.
+4. **Platform AI-auditor output (V12 or similar), if present.** When the
+   contest or repo carries a platform AI-auditor output, ingest it before
+   deriving leads: entries marked Invalid are out of scope, and their
+   Invalid Reasons are the highest-leverage reading of the platform's
+   semantics; entries marked Unreviewed are a triage queue, not leads.
+   (Perp City, Dec 2026: the repo's V12 scan held 18 Unreviewed entries
+   with no rule for handling them.)
+
+**Triage the scope into three buckets before reading code:** (1) in-scope
+and bounty-eligible — work this first; (2) in-scope but not
+bounty-eligible — orientation only, never a lead; (3) named but out of
+scope — record it, do not pursue it. On multi-repo programs this ordering
+is the difference between a focused scout and a sprayed one.
 
 If the repo is not public yet, record that plainly:
 "scope/repo not public yet, leads from the program page only" — that is a
@@ -131,8 +159,9 @@ valid scouting outcome, not a failure.
 ### 2. Payout-first gate — before reading code
 
 Verify the program live on its own page before any code reading. Record
-the reward tiers per asset, the fee or deposit to file, the KYC gate, and
-any Signal or reputation gate.
+the reward tiers per asset, the fee or deposit to file, the KYC gate, any
+Signal or reputation gate, and whether the program policy prohibits AI
+agents from searching for vulnerabilities.
 
 - **Classify activity from the last paid date, not from impressions.**
   Paid within 6 months is active, 6 to 18 months is stale, over 18 months
@@ -140,12 +169,27 @@ any Signal or reputation gate.
 - **Park the program** when the fee or deposit is anything above $0 (the
   deposit hold: never pay without the user's explicit decision), or when the
   gate is invite-only, rep-gated above the user's standing, or Signal-gated
-  above it with no trial-report path. Do NOT park a program for a small
-  reward alone — a low ceiling is fine.
+  above it with no trial-report path. **Park it too when the program policy
+  prohibits AI agents from searching for vulnerabilities** — a Muse first
+  pass would violate the rule, and a Muse-found result filed by the user
+  does not cure it; the only path is the user testing the leads himself
+  manually. (Walt.io, Dec 2026: the live policy bans AI agents outright.)
+  Do NOT park a program for a small reward alone — a low ceiling is fine.
 - **Check the scope shape before ranking it.** Open-source or self-hostable
   code is the biggest multiplier for a solo audit. Closed SaaS with no docs
   is the weakest. Never trust a program-level stack tag. Check the per-repo
   languages on the actual in-scope repos before deciding the fit.
+- **Score the target before committing (go if ≥ 6/10).** `max_realistic_payout
+  = min(10% × TVL, program_cap)` — the realistic ceiling, not the advertised
+  one. Rubric: TVL > $10M +2; Critical floor ≥ $50K +2; no top-tier audit
+  on the current version +2; < 30 days since deploy +1; protocol hunted
+  before +1; source + natspec +1; upgradeable proxies +1. Calibrated to
+  the author's own payout history (live Lows pay $40–$500): the upstream
+  '$10K skip floor' and '$50K floor' are NOT copied — a small ceiling is
+  still worth a scout when the score says go. '2+ top-tier audits' is a
+  soft signal on live bounties (heavily-audited programs are hunted
+  precisely for the gaps audits missed); it is a hard skip only for a
+  simple-protocol audit competition.
 - **When the payout table is hidden behind login,** the
   aggregator-published ceiling plus the last-paid date is enough to rank it.
   Verify the exact table at gate time, never before.
@@ -159,6 +203,43 @@ any Signal or reputation gate.
 Clone shallow at the pinned commit. Do not run builds, tests, or any target
 code. Run `scripts/inventory.sh` for the file list and lines-of-code by
 language, and record the commit hash. Keep the workdir lean.
+
+**Verify deployed matches the scouted commit, and size leads against live
+state.** Where the target is deployed, confirm the live implementation is
+the code you read (source verification — Sourcify / Etherscan exact match —
+or deployed-vs-repo address checks). Record the live parameters each lead
+depends on (caps, balances, live flags, live trigger conditions). A lead
+whose trigger cannot fire on live state is not submittable — mark it RULED
+OUT BY LIVE STATE with the live evidence, or CONDITIONAL if reachability
+depends on a live parameter that may change. (Lido L-001, Dec 2026: the
+brick mechanism was real but the trigger was unreachable live; Ripio L-001
+lived because the live daily caps were measured; Kelp L-004 was decided by
+one live read.)
+
+**Work one repo at a time.** On multi-repo programs, pick one repo first
+from bucket 1 (step 1) and do not spray all repos. Prove or discard one
+narrow lead before pivoting to the next — a short trail per lead (repo →
+file → source input → validation → sink → classification).
+
+### 3.5 Session discipline — define, select, execute
+
+Each scout or first-pass session opens by defining ONE target domain and
+ONE impact goal, then selecting 1–2 vuln classes — and executes only on
+those. No wandering, no program hopping mid-session.
+
+**Lead generation — developer psychology.** Ask where a tired or rushed
+developer would skip a check or reuse a helper: 'feature A has the check —
+does the newly added feature B?'; 'a complex flow (deposit + points +
+refund) means edge cases have bugs'; 'an endpoint exists at /api/v2 — does
+/api/v1 still work with weaker auth?' Each prompt is a lead seed, not a
+finding.
+
+**Lead generation — role matrix + sibling-endpoint diffing.** For every
+state-changing path, run the role matrix: anonymous, user A, user B,
+stale/fresh session, admin, service account — which roles can reach it, and
+what differs? Diff sibling endpoints the same way: versioned endpoints,
+mobile routes, legacy APIs, admin-only variants — the weaker sibling is the
+test angle.
 
 ### 4. Invariant-first
 
@@ -247,10 +328,15 @@ first-pass worker), evidence file. See `templates/LEADS.md`.
 - **Novelty (the comparison step).** Before calling a lead NEW, check it
   against the known inventory from step 1: (a) the in-scope list, (b) the
   published audit findings, (c) the program's known-issues / invalid list,
-  (d) any prior LEADS.md / gate-checks / refs for this target. Mark the row
-  NEW (no match), KNOWN + reference (matches a published finding or a
-  prior lead), or RULED OUT BY READING (the code itself closes it — cite
-  file:line). On an already-combed target the comparison IS the main work;
+  (d) any prior LEADS.md / gate-checks / refs for this target, **(e) our
+  own prior submissions/reports for this program** (sent reports with dates
+  and recipients — a lead we already sent is KNOWN, even with no published
+  finding covering it), **(f) live state** (the trigger must be reachable
+  on the deployed system — see step 3). Mark the row
+  NEW (no match), KNOWN + reference (matches a published finding, a
+  known-issues item, a prior lead, or a report we already sent), or RULED OUT BY READING (the code itself closes it — cite
+  file:line) / RULED OUT BY LIVE STATE (the trigger cannot fire live — cite
+  the live evidence). On an already-combed target the comparison IS the main work;
   do it before deepening any single lead.
 - Scouting leaves every lead **OPEN**. Status changes only after testing.
 - Never delete a lead — change its status.
@@ -292,6 +378,10 @@ feed truncated / shortened inputs to it. A lead here is only a lead — the
 first-pass worker must still prove the full chain (acceptance + honest data
 rejected + recovery stalls), not just acceptance.
 
+**THE ONE RULE:** read ALL sibling functions. If `vote()` carries a
+modifier or role check, check `poke()`, `reset()`, `harvest()` — the
+missing check on the sibling IS the bug.
+
 ### 9. The outsider lens
 
 Hunt only what an outsider (not a key-holder, not an admin, not the deployer)
@@ -326,9 +416,11 @@ The scout's job on a live program is mostly dedup.
    it, save it, list the in-scope files (step 1). Anything out of scope is
    off-limits — no lead, no test, no exception.
 2. **Published record second.** Read the published audit reports for the
-   same target and the program's known-issues / invalid list before reading
-   code. These are the findings already paid for and the items already
-   ruled invalid. A lead that matches any of them is KNOWN, not NEW.
+   same target, the program's known-issues / invalid list, AND our own
+   prior submissions for the program, before reading code. These are the
+   findings already paid for, the items already ruled invalid, and the
+   reports we already sent. A lead that matches any of them is KNOWN, not
+   NEW.
 3. **Novelty before depth.** Score every candidate lead against the known
    inventory (step 6) before spending time deepening it. Depth on a
    duplicate is wasted work; a duplicates-only scouting result is still a
@@ -368,6 +460,13 @@ In the workdir:
   `templates/SCOUTING.md`.
 - `evidence/` — the program page copy + any architecture docs / diffs read.
 
+**Handoff completeness.** The first-pass worker delivers the PoC files
+themselves (test file + run log) with any report it produces — never bare
+workspace paths the triage team cannot open. Report text alone is not a
+submittable submission; a filing attaches the PoC files. (Fractal, Dec
+2026: the PoC files had to be sent as follow-up emails because the first
+filings carried local paths only.)
+
 Do not stop early: if the page + repo read is done and budget remains,
 deepen the invariant traces (more writers per invariant, more validation
 pairs).
@@ -397,5 +496,19 @@ pairs).
   gate before code reading, and the DeFi invariant checklist in read-only
   form (token accounting, access control, oracle / NAV, governance /
   timelock, rounding, reentrancy — including the 2026 incident shapes).
+- v0.4 adds dedup against our own prior submissions (Exponent lesson),
+  the AI-agent policy gate (Walt.io), live deployed-vs-repo verification
+  and live sizing of leads, and first-pass handoff completeness (PoC files
+  attached, never bare paths). Filing gates (paid verification, submission
+  bonds, platform throttles) are deliberately NOT a scout gate — the user
+  decides those at filing time.
+- v0.5 adds the quantitative pre-dive gate and 10-point target scoring
+  (recalibrated to the author's payout history — upstream skip floors NOT
+  copied), THE ONE RULE for sibling modifiers, the passive/intrusive
+  boundary, session discipline (Define/Select/Execute + developer-
+  psychology prompts + role matrix + sibling-endpoint diffing),
+  three-bucket scope triage with one-repo-at-a-time sequencing, and the
+  V12-output ingestion rule. Filing gates remain deliberately NOT a scout
+  gate.
 - Templates: `templates/LEADS.md`, `templates/SCOUTING.md`.
 - Scripts: `scripts/inventory.sh`, `scripts/pattern-grep.sh` — both read-only.
